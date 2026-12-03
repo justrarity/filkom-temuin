@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Security;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ObReport;
 use App\Models\Reporter;
 use App\Models\StorageLocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ItemController extends Controller
 {
@@ -38,9 +40,38 @@ class ItemController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('security.items.create', $this->formData());
+        $data = $this->formData();
+
+        // Jika dibuka dari laporan OB, isi form otomatis dari laporan tersebut
+        if ($request->filled('dari_laporan')) {
+            $report = ObReport::with('user')->find($request->input('dari_laporan'));
+
+            if (! $report || $report->status === 'dicatat') {
+                return redirect()->route('security.reports.index')
+                    ->with('error', 'Laporan tidak ditemukan atau sudah dicatat sebagai data barang.');
+            }
+
+            $draft = new Item([
+                'name'           => $report->item_name,
+                'category_id'    => $report->category_id,
+                'color'          => $report->color,
+                'description'    => $report->description,
+                'found_location' => $report->location,
+                'found_at'       => $report->found_at ?? $report->created_at,
+            ]);
+            $draft->setRelation('reporter', new Reporter([
+                'name'  => $report->user->name,
+                'phone' => '',
+                'type'  => 'ob',
+            ]));
+
+            $data['item']   = $draft;
+            $data['report'] = $report;
+        }
+
+        return view('security.items.create', $data);
     }
 
     public function store(Request $request)
@@ -48,15 +79,24 @@ class ItemController extends Controller
         $data = $request->validate($this->rules(), $this->messages(), $this->attributes());
 
         DB::transaction(function () use ($request, $data) {
+            $report = $request->filled('from_report')
+                ? ObReport::lockForUpdate()->find($request->input('from_report'))
+                : null;
+
             $reporter = Reporter::create([
                 'name'  => $data['reporter_name'],
                 'phone' => $data['reporter_phone'],
                 'type'  => $data['reporter_type'],
             ]);
 
-            $photo = $request->hasFile('photo')
-                ? $request->file('photo')->store('items', 'public')
-                : null;
+            $photo = null;
+            if ($request->hasFile('photo')) {
+                $photo = $request->file('photo')->store('items', 'public');
+            } elseif ($report && $report->photo && Storage::disk('public')->exists($report->photo)) {
+                // Salin foto dari laporan OB bila Security tidak mengunggah foto baru
+                $photo = 'items/' . Str::uuid() . '.' . pathinfo($report->photo, PATHINFO_EXTENSION);
+                Storage::disk('public')->copy($report->photo, $photo);
+            }
 
             Item::create([
                 'name'                => $data['name'],
@@ -72,6 +112,10 @@ class ItemController extends Controller
                 'status'              => 'belum_diambil',
                 'created_by'          => auth()->id(),
             ]);
+
+            if ($report && $report->status !== 'dicatat') {
+                $report->update(['status' => 'dicatat', 'is_read' => true]);
+            }
         });
 
         return redirect()->route('security.items.index')

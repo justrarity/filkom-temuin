@@ -1,9 +1,13 @@
+@php
+    $isSecurity = auth()->user()->role === 'security';
+    $unreadReports = $isSecurity ? \App\Models\ObReport::where('is_read', false)->count() : 0;
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Panel Security') - FILKOM TemuIn</title>
+    <title>@yield('title', 'Panel') - FILKOM TemuIn</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -32,6 +36,9 @@
         .side-nav .soon em { margin-left: auto; font-style: normal; font-size: 10px; font-weight: 800;
                              letter-spacing: .06em; background: rgba(255,255,255,.14);
                              padding: 2px 8px; border-radius: 999px; }
+        .nav-badge { margin-left: auto; background: var(--orange); color: #fff; font-size: 11px; font-weight: 800;
+                     min-width: 22px; text-align: center; padding: 2px 8px; border-radius: 999px; }
+        .side-nav a.active .nav-badge { background: #fff; color: var(--orange); }
 
         .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px;
                      padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); }
@@ -75,6 +82,16 @@
         .link-photo { font-weight: 700; color: var(--blue); text-decoration: none; }
         .link-photo:hover { text-decoration: underline; }
 
+        /* Lencana laporan dan penanda notifikasi */
+        .badge-report-baru { background: #fef3c7; color: #92400e; }
+        .badge-report-dicatat { background: #dcfce7; color: #166534; }
+        .tag-new { display: inline-block; background: var(--orange); color: #fff; font-size: 10.5px; font-weight: 800;
+                   letter-spacing: .05em; padding: 3px 10px; border-radius: 999px; }
+        .tag-read { display: inline-block; background: var(--gray-100); color: var(--gray-500); font-size: 10.5px;
+                    font-weight: 800; letter-spacing: .05em; padding: 3px 10px; border-radius: 999px; }
+        .unread-row td { background: #fff8f1; }
+        .unread-row td:first-child { box-shadow: inset 4px 0 0 var(--orange); }
+
         .panel-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
         .panel-card h2 { font-size: 18px; margin-bottom: 16px; }
         .form-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
@@ -96,6 +113,8 @@
         .detail-table td:first-child { width: 38%; font-weight: 700; color: var(--navy); }
         .internal-note { background: #fff7ed; color: #9a3412; border-radius: 10px; padding: 12px 16px;
                          font-size: 14px; margin-bottom: 18px; }
+        .info-note { background: #e0e7ff; color: #1e3a8a; border-radius: 10px; padding: 12px 16px;
+                     font-size: 14px; margin-bottom: 18px; }
 
         @media (max-width: 900px) {
             .panel { flex-direction: column; }
@@ -111,38 +130,52 @@
 <body>
 <div class="panel">
     <aside class="sidebar">
-        <a href="{{ route('security.items.index') }}" class="side-brand">
-            <img src="{{ asset('images/maskot.png') }}" alt="Maskot FILKOM TemuIn">
+        <a href="{{ $isSecurity ? route('security.items.index') : route('ob.reports.create') }}" class="side-brand">
+            <img src="{{ asset('images/logo FILKOM TemuIn.PNG') }}" alt="Maskot FILKOM TemuIn">
             <span>
                 <strong>FILKOM <b>TemuIn</b></strong>
-                <small>Panel Security</small>
+                <small>{{ $isSecurity ? 'Panel Security' : 'Panel Pelapor OB' }}</small>
             </span>
         </a>
 
         <nav class="side-nav">
-            <a href="{{ route('security.items.index') }}" class="{{ request()->routeIs('security.items.*') ? 'active' : '' }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                Data Barang Temuan
-            </a>
-            <a href="{{ route('security.pickups.index') }}" class="{{ request()->routeIs('security.pickups.*') ? 'active' : '' }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><polyline points="12 7 12 12 15 14"/></svg>
-                Pengambilan &amp; Riwayat
-            </a>
-            <span class="soon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                Laporan OB <em>Segera</em>
-            </span>
-            <span class="soon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                Laporan Bulanan <em>Segera</em>
-            </span>
+            @if($isSecurity)
+                <a href="{{ route('security.items.index') }}" class="{{ request()->routeIs('security.items.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    Data Barang Temuan
+                </a>
+                <a href="{{ route('security.pickups.index') }}" class="{{ request()->routeIs('security.pickups.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><polyline points="12 7 12 12 15 14"/></svg>
+                    Pengambilan &amp; Riwayat
+                </a>
+                <a href="{{ route('security.reports.index') }}" class="{{ request()->routeIs('security.reports.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    Laporan OB
+                    @if($unreadReports > 0)
+                        <span class="nav-badge">{{ $unreadReports }}</span>
+                    @endif
+                </a>
+                <span class="soon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Laporan Bulanan <em>Segera</em>
+                </span>
+            @else
+                <a href="{{ route('ob.reports.create') }}" class="{{ request()->routeIs('ob.reports.create') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    Buat Laporan
+                </a>
+                <a href="{{ route('ob.reports.index') }}" class="{{ request()->routeIs('ob.reports.index') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Laporan Saya
+                </a>
+            @endif
         </nav>
 
         <div class="side-foot">
             <a href="{{ route('home') }}" class="link">← Lihat katalog publik</a>
             <div class="who">
                 <b>{{ auth()->user()->name }}</b>
-                Security
+                {{ $isSecurity ? 'Security' : 'Pelapor OB' }}
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
