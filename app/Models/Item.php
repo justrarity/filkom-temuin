@@ -22,11 +22,9 @@ class Item extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
-            'baru_ditemukan'      => 'Baru ditemukan',
-            'menunggu_verifikasi' => 'Menunggu verifikasi',
-            'tersimpan'           => 'Tersimpan di Security',
-            'sudah_dikembalikan'  => 'Sudah dikembalikan',
-            default               => $this->status,
+            'belum_diambil' => 'Belum Diambil',
+            'sudah_diambil' => 'Sudah Diambil',
+            default         => $this->status,
         };
     }
 
