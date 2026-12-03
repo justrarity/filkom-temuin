@@ -77,14 +77,14 @@ class MonthlyReportController extends Controller
             'OB'        => (int) ($tipe['ob'] ?? 0),
         ];
 
-        // Grafik per bulan dalam satu tahun
+        // Grafik per bulan dalam satu tahun (kompatibel SQLite & MySQL)
         $ditemukanPerBulan = Item::whereYear('found_at', $tahun)
-            ->selectRaw('MONTH(found_at) as b, COUNT(*) as total')
-            ->groupBy('b')->pluck('total', 'b');
+            ->pluck('found_at')
+            ->countBy(fn($date) => Carbon::parse($date)->month);
 
         $diambilPerBulan = Pickup::whereYear('picked_at', $tahun)
-            ->selectRaw('MONTH(picked_at) as b, COUNT(*) as total')
-            ->groupBy('b')->pluck('total', 'b');
+            ->pluck('picked_at')
+            ->countBy(fn($date) => Carbon::parse($date)->month);
 
         $grafik = collect(range(1, 12))->map(fn($m) => [
             'bulan'     => $m,

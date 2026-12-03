@@ -146,7 +146,7 @@
                 </a>
                 <a href="{{ route('security.pickups.index') }}" class="{{ request()->routeIs('security.pickups.*') ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><polyline points="12 7 12 12 15 14"/></svg>
-                    Pengambilan &amp; Riwayat
+                    Pengambilan & Riwayat
                 </a>
                 <a href="{{ route('security.reports.index') }}" class="{{ request()->routeIs('security.reports.*') ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -155,10 +155,10 @@
                         <span class="nav-badge">{{ $unreadReports }}</span>
                     @endif
                 </a>
-                <span class="soon">
+                <a href="{{ route('security.monthly.index') }}" class="{{ request()->routeIs('security.monthly.*') ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                    Laporan Bulanan <em>Segera</em>
-                </span>
+                    Laporan Bulanan
+                </a>
             @else
                 <a href="{{ route('ob.reports.create') }}" class="{{ request()->routeIs('ob.reports.create') ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
