@@ -6,6 +6,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Security\ItemController;
 use App\Http\Controllers\Security\PickupController;
+use App\Http\Controllers\Security\MonthlyReportController;
 use App\Http\Controllers\Security\ReportController as SecurityReportController;
 use App\Http\Controllers\Ob\ReportController as ObReportController;
 
@@ -33,6 +34,9 @@ Route::middleware(['auth', 'role:security'])->prefix('security')->name('security
     Route::post('laporan-ob/baca-semua', [SecurityReportController::class, 'markAllRead'])->name('reports.read-all');
     Route::get('laporan-ob/{report}', [SecurityReportController::class, 'show'])->name('reports.show');
     Route::post('laporan-ob/{report}/baca', [SecurityReportController::class, 'markRead'])->name('reports.read');
+
+    // Laporan bulanan
+    Route::get('laporan-bulanan', [MonthlyReportController::class, 'index'])->name('monthly.index');
 });
 
 // Grup Pelapor OB (role di database: pelapor)

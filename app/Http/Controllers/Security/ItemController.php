@@ -83,6 +83,9 @@ class ItemController extends Controller
                 ? ObReport::lockForUpdate()->find($request->input('from_report'))
                 : null;
 
+            // Hubungkan hanya jika laporan belum pernah dicatat
+            $linkReport = ($report && $report->status !== 'dicatat') ? $report : null;
+
             $reporter = Reporter::create([
                 'name'  => $data['reporter_name'],
                 'phone' => $data['reporter_phone'],
@@ -109,12 +112,13 @@ class ItemController extends Controller
                 'storage_location_id' => $data['storage_location_id'],
                 'photo'               => $photo,
                 'reporter_id'         => $reporter->id,
+                'ob_report_id'        => $linkReport?->id,
                 'status'              => 'belum_diambil',
                 'created_by'          => auth()->id(),
             ]);
 
-            if ($report && $report->status !== 'dicatat') {
-                $report->update(['status' => 'dicatat', 'is_read' => true]);
+            if ($linkReport) {
+                $linkReport->update(['status' => 'dicatat', 'is_read' => true]);
             }
         });
 

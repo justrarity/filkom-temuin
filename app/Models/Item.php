@@ -9,7 +9,7 @@ class Item extends Model
     protected $fillable = [
         'name', 'category_id', 'color', 'description', 'special_features',
         'found_location', 'found_at', 'photo', 'storage_location_id',
-        'reporter_id', 'status', 'created_by',
+        'reporter_id', 'ob_report_id', 'status', 'created_by',
     ];
 
     protected $casts = ['found_at' => 'datetime'];
@@ -18,6 +18,7 @@ class Item extends Model
     public function storageLocation() { return $this->belongsTo(StorageLocation::class); }
     public function reporter()        { return $this->belongsTo(Reporter::class); }
     public function pickup()          { return $this->hasOne(Pickup::class); }
+    public function obReport()        { return $this->belongsTo(ObReport::class, 'ob_report_id'); }
 
     // Kode barang, contoh: TMN-0007
     public function getCodeAttribute(): string

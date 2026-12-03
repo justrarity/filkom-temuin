@@ -18,6 +18,7 @@ class ObReport extends Model
 
     public function user()     { return $this->belongsTo(User::class); }
     public function category() { return $this->belongsTo(Category::class); }
+    public function item()     { return $this->hasOne(Item::class, 'ob_report_id'); }
 
     // Kode laporan, contoh: LPR-0003
     public function getCodeAttribute(): string

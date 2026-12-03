@@ -48,6 +48,15 @@
             @else
                 <tr><td colspan="2">Belum ada data pelapor.</td></tr>
             @endif
+            @if($item->obReport)
+                <tr>
+                    <td>Laporan asal</td>
+                    <td>
+                        <a href="{{ route('security.reports.show', $item->obReport) }}" class="link-photo">{{ $item->obReport->code }}</a>
+                        (dikirim {{ $item->obReport->created_at->format('d/m/Y, H:i') }})
+                    </td>
+                </tr>
+            @endif
         </table>
 
         @if($item->pickup)

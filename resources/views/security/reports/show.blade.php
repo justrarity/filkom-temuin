@@ -7,6 +7,8 @@
     <a href="{{ route('security.reports.index') }}" class="btn btn-outline">← Kembali</a>
     @if($report->status !== 'dicatat')
         <a href="{{ route('security.items.create', ['dari_laporan' => $report->id]) }}" class="btn btn-orange">Jadikan Data Barang</a>
+    @elseif($report->item)
+        <a href="{{ route('security.items.show', $report->item) }}" class="btn btn-orange">Lihat Data Barang</a>
     @endif
 @endsection
 
