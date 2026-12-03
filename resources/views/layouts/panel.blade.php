@@ -58,22 +58,26 @@
         .stat-card b { display: block; font-family: var(--font-heading); font-size: 28px; color: var(--navy); line-height: 1.2; }
         .stat-card span { color: var(--gray-500); font-size: 13.5px; font-weight: 700; }
 
-        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
         .toolbar input, .toolbar select { padding: 11px 14px; border: 1px solid var(--navy); border-radius: 10px;
                                           background: var(--white); font-family: inherit; font-size: 14.5px; color: var(--text); }
-        .toolbar input { flex: 1; min-width: 220px; }
+        .toolbar input[type="text"] { flex: 1; min-width: 220px; }
+        .date-field { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--navy); }
 
         .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); background: var(--white); }
-        .table-wrap table { box-shadow: none; border-radius: 0; min-width: 960px; font-size: 14px; }
+        .table-wrap table { box-shadow: none; border-radius: 0; min-width: 1080px; font-size: 14px; }
         .table-wrap td { vertical-align: middle; }
-        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .actions { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
+        .actions form { margin: 0; }
+        .actions .btn { padding: 6px 12px; font-size: 12.5px; white-space: nowrap; }
         .btn-danger { background: #dc2626; }
         .btn-danger:hover { background: #b91c1c; }
+        .link-photo { font-weight: 700; color: var(--blue); text-decoration: none; }
+        .link-photo:hover { text-decoration: underline; }
 
         .panel-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
         .panel-card h2 { font-size: 18px; margin-bottom: 16px; }
         .form-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
-        .form-grid .panel-card + .panel-card { margin-top: 0; }
         .form-actions { display: flex; gap: 10px; margin-top: 20px; }
         .hint { display: block; color: var(--gray-500); font-size: 12.5px; margin-top: 4px; }
         .field-error { display: block; color: #b91c1c; font-size: 13px; margin-top: 4px; font-weight: 600; }
@@ -108,7 +112,7 @@
 <div class="panel">
     <aside class="sidebar">
         <a href="{{ route('security.items.index') }}" class="side-brand">
-            <img src="{{ asset('images/logo FILKOM TemuIn.PNG') }}" alt="Maskot FILKOM TemuIn">
+            <img src="{{ asset('images/maskot.png') }}" alt="Maskot FILKOM TemuIn">
             <span>
                 <strong>FILKOM <b>TemuIn</b></strong>
                 <small>Panel Security</small>
@@ -120,10 +124,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 Data Barang Temuan
             </a>
-            <span class="soon">
+            <a href="{{ route('security.pickups.index') }}" class="{{ request()->routeIs('security.pickups.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><polyline points="12 7 12 12 15 14"/></svg>
-                Pengambilan &amp; Riwayat <em>Segera</em>
-            </span>
+                Pengambilan &amp; Riwayat
+            </a>
             <span class="soon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 Laporan OB <em>Segera</em>

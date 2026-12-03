@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Security\ItemController;
+use App\Http\Controllers\Security\PickupController;
 
 // Halaman publik
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -19,6 +20,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Grup Security
 Route::middleware(['auth', 'role:security'])->prefix('security')->name('security.')->group(function () {
     Route::resource('items', ItemController::class);
+
+    // Pengambilan barang dan riwayat
+    Route::get('items/{item}/pengambilan', [PickupController::class, 'create'])->name('pickups.create');
+    Route::post('items/{item}/pengambilan', [PickupController::class, 'store'])->name('pickups.store');
+    Route::get('riwayat', [PickupController::class, 'index'])->name('pickups.index');
 });
 
 // Grup Pelapor OB (role di database: pelapor)

@@ -5,7 +5,10 @@
 
 @section('actions')
     <a href="{{ route('security.items.index') }}" class="btn btn-outline">← Kembali</a>
-    <a href="{{ route('security.items.edit', $item) }}" class="btn btn-orange">Ubah Data</a>
+    @if($item->status !== 'sudah_diambil')
+        <a href="{{ route('security.pickups.create', $item) }}" class="btn btn-orange">Catat Pengambilan</a>
+    @endif
+    <a href="{{ route('security.items.edit', $item) }}" class="btn">Ubah Data</a>
 @endsection
 
 @section('content')
@@ -37,15 +40,36 @@
         </table>
 
         <h2 style="font-size:16px; margin-bottom:8px">Data Pelapor</h2>
-        <table class="detail-table">
+        <table class="detail-table" style="margin-bottom:20px">
             @if($item->reporter)
                 <tr><td>Nama</td><td>{{ $item->reporter->name }}</td></tr>
                 <tr><td>Nomor HP</td><td>{{ $item->reporter->phone }}</td></tr>
-                <tr><td>Kategori pelapor</td><td>{{ ucfirst($item->reporter->type === 'ob' ? 'OB' : $item->reporter->type) }}</td></tr>
+                <tr><td>Kategori pelapor</td><td>{{ $item->reporter->type === 'ob' ? 'OB' : ucfirst($item->reporter->type) }}</td></tr>
             @else
                 <tr><td colspan="2">Belum ada data pelapor.</td></tr>
             @endif
         </table>
+
+        @if($item->pickup)
+            <h2 style="font-size:16px; margin-bottom:8px">Data Pengambilan</h2>
+            <table class="detail-table">
+                <tr><td>Nama pengambil</td><td>{{ $item->pickup->taker_name }}</td></tr>
+                <tr><td>NIM / nomor HP</td><td>{{ $item->pickup->taker_identity }}</td></tr>
+                <tr><td>Waktu pengambilan</td><td>{{ $item->pickup->picked_at->format('d M Y, H:i') }} WIB</td></tr>
+                <tr><td>Petugas</td><td>{{ $item->pickup->verifier->name ?? '-' }}</td></tr>
+                <tr><td>Catatan</td><td>{{ $item->pickup->notes ?: '-' }}</td></tr>
+                <tr>
+                    <td>Foto serah terima</td>
+                    <td>
+                        @if($item->pickup->photo)
+                            <a href="{{ asset('storage/' . $item->pickup->photo) }}" target="_blank" class="link-photo">Lihat foto</a>
+                        @else
+                            -
+                        @endif
+                    </td>
+                </tr>
+            </table>
+        @endif
     </div>
 </div>
 @endsection

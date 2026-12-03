@@ -68,6 +68,7 @@
                         <a href="{{ route('security.items.show', $item) }}" class="btn btn-outline btn-small">Detail</a>
                         <a href="{{ route('security.items.edit', $item) }}" class="btn btn-small">Ubah</a>
                         @if($item->status !== 'sudah_diambil')
+                            <a href="{{ route('security.pickups.create', $item) }}" class="btn btn-orange btn-small">Diambil</a>
                             <form method="POST" action="{{ route('security.items.destroy', $item) }}"
                                   onsubmit="return confirm('Hapus barang ini? Data tidak dapat dikembalikan.')">
                                 @csrf
