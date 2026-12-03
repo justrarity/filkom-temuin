@@ -93,6 +93,12 @@ class MonthlyReportController extends Controller
         ]);
         $maks = max(1, $grafik->max('ditemukan'), $grafik->max('diambil'));
 
+        // Daftar barang temuan pada bulan ini (untuk dokumen cetak/PDF)
+        $daftarBarang = Item::with(['category', 'reporter'])
+            ->whereYear('found_at', $tahun)->whereMonth('found_at', $bulan)
+            ->orderBy('found_at')
+            ->get();
+
         // Aktivitas pengambilan pada bulan ini
         $pengambilan = Pickup::with(['item', 'verifier'])
             ->whereYear('picked_at', $tahun)->whereMonth('picked_at', $bulan)
@@ -113,6 +119,7 @@ class MonthlyReportController extends Controller
             'asal'           => $asal,
             'grafik'         => $grafik,
             'maks'           => $maks,
+            'daftarBarang'   => $daftarBarang,
             'pengambilan'    => $pengambilan,
         ]);
     }
