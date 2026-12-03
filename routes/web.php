@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Security\ItemController;
 
 // Halaman publik
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -17,16 +18,13 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Grup Security
 Route::middleware(['auth', 'role:security'])->prefix('security')->name('security.')->group(function () {
-    // Sementara, diganti di Tahap 9
-    Route::get('items', function () {
-        return view('placeholder', ['judul' => 'Dashboard Security']);
-    })->name('items.index');
+    Route::resource('items', ItemController::class);
 });
 
 // Grup Pelapor OB (role di database: pelapor)
 Route::middleware(['auth', 'role:pelapor'])->prefix('ob')->name('ob.')->group(function () {
-    // Sementara, diganti di Tahap 11
+    // Sementara, diganti saat fitur Laporan OB dikerjakan
     Route::get('laporan/buat', function () {
-        return view('placeholder', ['judul' => 'Dashboard Pelapor']);
+        return view('placeholder', ['judul' => 'Dashboard Pelapor OB']);
     })->name('reports.create');
 });

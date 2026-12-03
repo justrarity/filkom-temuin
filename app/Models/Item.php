@@ -19,6 +19,12 @@ class Item extends Model
     public function reporter()        { return $this->belongsTo(Reporter::class); }
     public function pickup()          { return $this->hasOne(Pickup::class); }
 
+    // Kode barang, contoh: TMN-0007
+    public function getCodeAttribute(): string
+    {
+        return 'TMN-' . str_pad($this->id, 4, '0', STR_PAD_LEFT);
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {

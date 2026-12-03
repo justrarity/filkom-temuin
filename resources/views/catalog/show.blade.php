@@ -2,7 +2,22 @@
 @section('title', $item->name)
 
 @section('content')
-<a href="{{ route('home') }}#katalog">← Kembali ke katalog</a>
+<style>
+    .btn-back { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--navy);
+                background: var(--white); color: var(--navy); display: inline-flex;
+                align-items: center; justify-content: center; text-decoration: none;
+                transition: background .15s, color .15s, transform .15s; box-shadow: var(--shadow); }
+    .btn-back:hover { background: var(--navy); color: #fff; transform: translateX(-2px); }
+    .btn-back svg { width: 20px; height: 20px; }
+</style>
+
+<a href="{{ route('home') }}#katalog" class="btn-back" id="btn-back"
+   title="Kembali" aria-label="Kembali ke katalog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+</a>
 
 <div class="box" style="max-width:680px; margin-top:16px">
     <div style="display:flex; gap:16px; align-items:center; margin-bottom:18px">
@@ -36,4 +51,17 @@
 
     <p class="item-meta">Foto dan ciri-ciri khusus barang tidak ditampilkan untuk menjaga keamanan.</p>
 </div>
+
+<script>
+    // Jika datang dari halaman web ini, kembali ke halaman sebelumnya
+    // (posisi scroll dan filter katalog tetap terjaga). Jika tidak, ke katalog di beranda.
+    document.getElementById('btn-back').addEventListener('click', function (e) {
+        try {
+            if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+                e.preventDefault();
+                history.back();
+            }
+        } catch (err) {}
+    });
+</script>
 @endsection
